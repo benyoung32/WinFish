@@ -1050,7 +1050,7 @@ void Sexy::Alien::DrawAlien(Graphics* g, bool mirror)
 		{
 			shouldMirror = mirror;
 			aSrcRect.mY = 2;
-			aSrcRect.mX = mHitFlashTimer; // TODO Fix This Causes debug assert (must me < 10)
+			aSrcRect.mX = (mHitFlashTimer > 9) ? 9 : mHitFlashTimer;
 		}
 		break;
 	case ALIEN_DESTRUCTOR:

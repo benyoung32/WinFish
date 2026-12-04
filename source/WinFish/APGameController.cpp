@@ -481,8 +481,17 @@ void APGameController::SetAlienExpect(Board* theBoard)
 	// Pick first alien
 	// roll through aliens until a different one from the last is picked
 	// to help it feel 'more random'
+	bool aHasDifferent = false;
+	for (int aType : aAliens)
+	{
+		if (aType != mLastAlien)
+		{
+			aHasDifferent = true;
+			break;
+		}
+	}
 	int aChoice = aAliens[rand() % aAliens.size()];
-	while (mLastAlien != ALIEN_NONE && mLastAlien == aChoice)
+	while (aHasDifferent && mLastAlien != ALIEN_NONE && mLastAlien == aChoice)
 		aChoice = aAliens[rand() % aAliens.size()];
 	int anAlien1 = aChoice;
 
@@ -491,24 +500,15 @@ void APGameController::SetAlienExpect(Board* theBoard)
 	int aDoubleChance = (theBoard->mLevel - 1) * 20;
 	aDoubleChance = (std::min)(aDoubleChance, 80);
 
-	bool aIsDoubleSpawn = (aDoubleChance > 0) && ((rand() % 100) < aDoubleChance);
+	// Never roll for a second alien if Gus is the first alien
+	bool aIsDoubleSpawn = (anAlien1 != ALIEN_GUS) && (aDoubleChance > 0) && ((rand() % 100) < aDoubleChance);
 
 	if (aIsDoubleSpawn)
 	{
-		// Pick second alien
-		int anAlien2 = ALIEN_NONE;
-		if (aAliens.size() >= 2)
-		{
-			int anIdx = rand() % aAliens.size();
-			if (aAliens[anIdx] == anAlien1)
-				anAlien2 = aAliens[(anIdx + 1) % aAliens.size()];
-			else
-				anAlien2 = aAliens[anIdx];
-		}
-		else
-		{
-			anAlien2 = aAliens[0];
-		}
+		// Pick second alien (roll from all aliens and reroll until it's not Gus)
+		int anAlien2 = aAliens[rand() % aAliens.size()];
+		while (anAlien2 == ALIEN_GUS)
+			anAlien2 = aAliens[rand() % aAliens.size()];
 
 		theBoard->mAlienExpect = ALIEN_DOUBLE_SPAWN;
 		theBoard->mAlienExpect1 = anAlien1;
