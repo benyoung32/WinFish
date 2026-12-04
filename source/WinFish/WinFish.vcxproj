@@ -75,7 +75,7 @@
     <IncludePath>$(SolutionDir)source;$(VC_IncludePath);$(WindowsSDK_IncludePath)</IncludePath>
     <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <TargetName>Insaniquarium</TargetName>
+    <TargetName>AP Insaniquarium</TargetName>
     <LibraryPath>$(SolutionDir)source\SexyAppFramework\DebugVS2005;$(SolutionDir)source\apclientpp\openssl\lib\x86-MTd;$(SolutionDir)source\apclientpp\zlib\lib\x86-MTd;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -108,7 +108,7 @@
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalDependencies>winmm.lib;wsock32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;libcmtd.lib;SexyAppFramework.lib;ws2_32.lib;crypt32.lib;libssl.lib;libcrypto.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OptimizeReferences>false</OptimizeReferences>
-      <OutputFile>$(OutDir)Insaniquarium.exe</OutputFile>
+      <OutputFile>$(OutDir)AP Insaniquarium.exe</OutputFile>
     </Link>
     <PostBuildEvent>
       <Command>copy "$(SolutionDir)bass.dll" "$(TargetDir)" /Y
@@ -119,7 +119,8 @@ xcopy "$(SolutionDir)properties" "$(TargetDir)properties\" /E /I /Y /D
 xcopy "$(SolutionDir)data" "$(TargetDir)data\" /E /I /Y /D
 xcopy "$(SolutionDir)fishsongs" "$(TargetDir)fishsongs\" /E /I /Y /D
 xcopy "$(SolutionDir)archipelago" "$(TargetDir)archipelago\" /E /I /Y /D
-copy "$(SolutionDir)source\apclientpp\cacert.pem" "$(TargetDir)" /Y</Command>
+copy "$(SolutionDir)source\apclientpp\cacert.pem" "$(TargetDir)" /Y
+copy "$(TargetPath)" "$(SolutionDir)" /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
