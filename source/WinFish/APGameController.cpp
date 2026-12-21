@@ -458,6 +458,14 @@ void APGameController::SetAlienExpect(Board* theBoard)
 	if (mApp != NULL && mApp->mGameMode == GAMEMODE_VIRTUAL_TANK)
 		return;
 
+	if (theBoard->IsFirstLevel())
+	{
+		theBoard->mAlienExpect = ALIEN_NONE;
+		theBoard->mAlienExpect1 = ALIEN_NONE;
+		theBoard->mAlienExpect2 = ALIEN_NONE;
+		return;
+	}
+
 	const SlotData& aSlotData = mBridge->GetSlotData();
 	if (!aSlotData.mAlienRandomized)
 	{
