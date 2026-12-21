@@ -6,8 +6,6 @@ TODO: tracker implementation
 
 TODO: connecting to a server with a profile started on another seed does not start over properly
 
-TOOD: clicking adventure should not immediately restart the last level played but instead bring up the tank screen. each tank should have its own level save
-
 ## INVESTIGATE:
 
 TODO: accesibility options; auto collect coins when moused over

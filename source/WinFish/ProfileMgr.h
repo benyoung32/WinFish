@@ -70,6 +70,7 @@ namespace Sexy
 		bool mAPUnlockedTanks[4];
 		int mAPTankLevels[4];
 		int mAPUpgradeAvailability;
+		bool mSeenTutorial;
 		std::deque<APItem> mAPQueuedTraps;
 
 	public:

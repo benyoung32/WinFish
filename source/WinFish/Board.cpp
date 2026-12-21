@@ -302,9 +302,20 @@ Board::~Board()
 		delete mBubbleMgr;
 }
 
+int Board::GetStartingTank()
+{
+	if (mApp != NULL && mApp->mAPBridge != NULL)
+	{
+		int aStartTank = mApp->mAPBridge->GetSlotData().GetStartingTank();
+		if (aStartTank >= 1 && aStartTank <= 4)
+			return aStartTank;
+	}
+	return 1;
+}
+
 bool Board::IsFirstLevel()
 {
-	if (mLevel == 1 && mTank == 1 && !mApp->mCurrentProfile->mFinishedGame)
+	if (mLevel == 1 && mTank == GetStartingTank() && !mApp->mCurrentProfile->mFinishedGame && !mApp->mCurrentProfile->mSeenTutorial)
 		return true;
 	return false;
 }
@@ -1042,12 +1053,13 @@ void Board::Update()
 			{
 				if (!mApp->mRelaxMode && mApp->mGameMode != GAMEMODE_VIRTUAL_TANK)
 				{
-					if (!mMessageShown[3] && IsTankAndLevelNB(1, 2))
+					int aStartTank = GetStartingTank();
+					if (!mMessageShown[3] && IsTankAndLevelNB(aStartTank, 2))
 					{
 						mApp->DoDialogUnkF(DIALOG_INFO, true, "DANGER!", "A vicious alien is about to enter your tank! Defeat it with your laser weapon by clicking on it!", "Click to Continue", Dialog::BUTTONS_FOOTER);
 						mMessageShown[3] = true;
 					}
-					else if (!mMessageShown[4] && IsTankAndLevelNB(1, 2))
+					else if (!mMessageShown[4] && IsTankAndLevelNB(aStartTank, 2))
 					{
 						mApp->DoDialogUnkF(DIALOG_INFO, true, "BATTLE TIP", "Shoot the alien\'s head to push it downwards! Shoot its tail to deflect it upwards!", "Click to Continue", Dialog::BUTTONS_FOOTER);
 						mMessageShown[4] = true;
@@ -1239,11 +1251,12 @@ void Board::Update()
 		}
 	}
 
+	int aStartTank = GetStartingTank();
 	if (mApp->mGameMode != GAMEMODE_VIRTUAL_TANK)
 	{
-		if (mApp->mGameMode == GAMEMODE_ADVENTURE && IsTankAndLevelNB(1, 1) && mGameUpdateCnt == 150)
+		if (mApp->mGameMode == GAMEMODE_ADVENTURE && IsTankAndLevelNB(aStartTank, 1) && mGameUpdateCnt == 150)
 			ShowText("Here are your first fish! Take good care of them!", false, 1);
-		else if(mApp->mGameMode == GAMEMODE_ADVENTURE && IsTankAndLevelNB(1,2) && mGameUpdateCnt == 150)
+		else if(mApp->mGameMode == GAMEMODE_ADVENTURE && IsTankAndLevelNB(aStartTank, 2) && mGameUpdateCnt == 150)
 			ShowText("On this level you will meet your 1st alien opponent!", false, 20);
 		else if(mApp->mGameMode == GAMEMODE_TIME_TRIAL && mGameUpdateCnt == 150)
 			ShowText("How much money can you earn before time runs out?", false, 53);
@@ -1253,7 +1266,7 @@ void Board::Update()
 			ShowText("Make sure caps-lock is off and GO TO TOWN!!", false, 48);
 	}
 
-	if (mLevel == 1 && mTank == 1 && m0x4e6)
+	if (mLevel == 1 && mTank == aStartTank && m0x4e6)
 	{
 		if (mSlotPrices[SLOT_EGG] < mMoney)
 			m0x4e8++;
@@ -1281,7 +1294,8 @@ void Board::Draw(Graphics* g)
 
 	g->SetFont(FONT_JUNGLEFEVER10OUTLINE);
 	g->SetColor(Color(0x6e, 0xfa, 0x6e));
-	if (mMessageShown[2] && mLevel == 1 && mTank == 1 && !mApp->mCurrentProfile->mFinishedGame) // 52
+	int aStartTank = GetStartingTank();
+	if (mMessageShown[2] && IsTankAndLevelNB(aStartTank, 1)) // 52
 	{
 		g->DrawImage(IMAGE_HELPARROW, 40, 70);
 		g->DrawString("Click here to", 65, 95);
@@ -1289,9 +1303,9 @@ void Board::Draw(Graphics* g)
 	} // 65
 	else
 	{
-		if (!mMessageShown[40] || mLevel != 1 || mTank != 1 || mApp->mCurrentProfile->mFinishedGame) //66
+		if (!mMessageShown[40] || !IsTankAndLevelNB(aStartTank, 1)) //66
 		{
-			if (mMessageShown[15] && mLevel == 2 && mTank == 1 && !mApp->mCurrentProfile->mFinishedGame)
+			if (mMessageShown[15] && IsTankAndLevelNB(aStartTank, 2))
 			{
 				g->DrawImage(IMAGE_HELPARROW, 110, 70);
 				g->DrawString("Click here to", 135, 95);
@@ -2447,12 +2461,23 @@ void Sexy::Board::StartGame()
 	int anId = -1;
 	if (mApp->mGameMode == GAMEMODE_ADVENTURE)
 	{
-		if (mLevel == 1 && mTank == 1)
+		int aStartTank = GetStartingTank();
+		bool aSeenTut = mApp->mCurrentProfile->mSeenTutorial;
+		if (mTank == aStartTank && mLevel >= 3 && !aSeenTut)
+		{
+			mApp->mCurrentProfile->mSeenTutorial = true;
+			mApp->SaveCurrentUserData();
+			aSeenTut = true;
+		}
+		if (mLevel == 1 && mTank == aStartTank)
 		{
 			if (!aGameFin)
 			{
-				anId = 0;
-				aMsg = "Welcome to the Insaniquarium!";
+				if (!aSeenTut)
+				{
+					anId = 0;
+					aMsg = "Welcome to the Insaniquarium!";
+				}
 			}
 			else
 			{
@@ -2460,12 +2485,12 @@ void Sexy::Board::StartGame()
 				aMsg = "Welcome to the Bonus Adventure!";
 			}
 		}
-		else if (mLevel == 2 && mTank == 1 && !aGameFin)
+		else if (mLevel == 2 && mTank == aStartTank && !aGameFin && !aSeenTut)
 		{
 			anId = 16;
 			aMsg = "Welcome to the next level!";
 		}
-		else if (mLevel == 1 && mTank == 2 && !aGameFin)
+		else if (mLevel == 1 && mTank == 2 && !aGameFin && !aSeenTut)
 		{
 			anId = 19;
 			aMsg = "Welcome to the second tank! Now things get tricky!";
@@ -3550,7 +3575,7 @@ void Sexy::Board::HandleBuyEgg()
 		m0x4e8 = 0;
 	}
 	
-	if (IsTankAndLevelNB(1, 1) && mMessageWidget->mMessageTimer < 1 && m0x43c == 1)
+	if (IsTankAndLevelNB(GetStartingTank(), 1) && mMessageWidget->mMessageTimer < 1 && m0x43c == 1)
 		ShowText("Collect 2 more egg pieces to finish level!", true, 10);
 
 	m0x43c++;
@@ -4211,7 +4236,7 @@ void Sexy::Board::HandleBuySlotPressed(int theSlotId)
 	switch (theSlotId)
 	{
 	case SLOT_GUPPY:
-		if (IsTankAndLevelNB(1, 1) && mMoney < aPrice)
+		if (IsTankAndLevelNB(GetStartingTank(), 1) && mMoney < aPrice)
 			ShowText("You can\'t afford new fish yet! Collect more money!", false, 14);
 
 		if (!Buy(aPrice, true))
@@ -5021,9 +5046,10 @@ void Sexy::Board::DropFood(int theX, int theY, int unk1, bool unk2, int theFoodC
 					mMoney = 9999999;
 				UpdateMoneyLabelText();
 			}
-			if (IsTankAndLevelNB(1, 1) && mMessageWidget->mMessageTimer <= 0)
+			int aStartTank = GetStartingTank();
+			if (IsTankAndLevelNB(aStartTank, 1) && mMessageWidget->mMessageTimer <= 0)
 				ShowText("You can only drop 1 food pellet at a time for now", false, 6);
-			else if(IsTankAndLevelNB(1, 2) && mMessageWidget->mMessageTimer <= 0 && mSlotUnlocked[3])
+			else if(IsTankAndLevelNB(aStartTank, 2) && mMessageWidget->mMessageTimer <= 0 && mSlotUnlocked[3])
 				ShowText("Upgrade Food Quantity to drop more food at once!", false, 13);
 			return;
 		}
@@ -5080,7 +5106,7 @@ void Sexy::Board::DropCoin(int theX, int theY, int theType, OtherTypePet* thePet
 
 bool Sexy::Board::IsTankAndLevelNB(int theTank, int theLevel)
 {
-	return mTank == theTank && mLevel == theLevel && !mApp->mCurrentProfile->mFinishedGame;
+	return mTank == theTank && mLevel == theLevel && !mApp->mCurrentProfile->mFinishedGame && !mApp->mCurrentProfile->mSeenTutorial;
 }
 
 void Sexy::Board::CheckMouseDown(int theX, int theY)

@@ -269,6 +269,7 @@ namespace Sexy
 		void					DrawBonusRound(Graphics* g);
 		void					DrawCoolBonusString(Graphics* g, SexyString& theString, int theX, int theY);
 
+		int						GetStartingTank();
 		bool					IsFirstLevel();
 		void					ShowText(std::string aText, bool aFlag, int anID);
 		bool					ShowNotification(std::string aText, bool aFlag = false, int anID = -1);

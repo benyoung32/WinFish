@@ -480,6 +480,7 @@ void Sexy::UserProfile::Init()
     mAPStartingMoneyBonus = 0;
     mAPStartingGuppies = 0;    
     mAPUpgradeAvailability = 0;
+    mSeenTutorial = false;
     for (int i = 0; i < 4; i++)
     {
         mAPUnlockedTanks[i] = false;
@@ -531,7 +532,7 @@ void Sexy::UserProfile::SyncData(DataSync& theDataSync)
     if (theReader)
         Init();
 
-    uint aVer = 0x80000008;
+    uint aVer = 0x80000009;
     theDataSync.SyncLong(aVer);
 
     bool unkFlag = false;
@@ -685,6 +686,11 @@ void Sexy::UserProfile::SyncData(DataSync& theDataSync)
                 theDataSync.SyncLong(aTrapId);
             }
         }
+    }
+
+    if (aVer >= 0x80000009)
+    {
+        theDataSync.SyncBool(mSeenTutorial);
     }
 
     if (theReader)
