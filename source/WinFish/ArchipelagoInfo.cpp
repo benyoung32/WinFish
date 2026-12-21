@@ -271,7 +271,7 @@ void Sexy::ArchipelagoInfo::DrawReceivedItemsPage(Graphics* g)
 	SlotData aSlotData = mApp->mAPBridge->GetSlotData();
 	// Pet slots (received/total)
 	int aTotalPetSlotUpgrades = aSlotData.mStartPetSlots + aSlotData.mPetSlotItems;
-	int aPetSlotsReceived = aProf ? aProf->mAPPetSlots : 0;
+	int aPetSlotsReceived = aSlotData.mStartPetSlots + (aProf ? aProf->mAPPetSlots : 0);
 	SexyString aPetSlotsStr = StrFormat("%d / %d", aPetSlotsReceived, aTotalPetSlotUpgrades);
 
 	// Draw 5 rows
