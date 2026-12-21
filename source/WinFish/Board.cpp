@@ -13,6 +13,7 @@
 #include <ImageLib/ImageLib.h>
 
 #include "Board.h"
+#include "SlotData.h"
 #include "WinFishApp.h"
 #include "Bilaterus.h"
 #include "BilaterusHead.h"
@@ -1586,83 +1587,86 @@ void Sexy::Board::KeyChar(SexyChar theChar)
 void Board::KeyDown(KeyCode theKey)
 {
 	// DEBUG CHEATS
-	if (theKey == KEYCODE_F9)
-	{
-		for (int i = 0; i < SLOT_END; i++)
-			MakeAndUnlockMenuButton(i, true);
+	if (false) {
+		if (theKey == KEYCODE_F9)
+		{
+			for (int i = 0; i < SLOT_END; i++)
+				MakeAndUnlockMenuButton(i, true);
 
-		mMoney += 1000000;
-		if (mMoney > 9999999)
-			mMoney = 9999999;
-		UpdateMoneyLabelText();
+			mMoney += 1000000;
+			if (mMoney > 9999999)
+				mMoney = 9999999;
+			UpdateMoneyLabelText();
 
-		PlaySample(SOUND_BUY_ID, 3, 1.0);
-		
-		return;
+			PlaySample(SOUND_BUY_ID, 3, 1.0);
+			
+			return;
+		}
+
+		if (theKey == KEYCODE_F8) 
+		{
+			// immediately trigger alien attack
+			if (mAlienExpect == ALIEN_NONE && mApp != NULL && mApp->mAPController != NULL)
+				mApp->mAPController->SetAlienExpect(this);
+			mAlienTimer = 290;
+			mApp->mCurrentProfile->mAPQueuedTraps.push_front(APItem::TRAP_KILL_ONE);
+			mApp->mAPController->mTrapCooldown = 50;
+		}
+
+		if (theKey == KEYCODE_F7)
+		{
+			// kill present aliens
+			bool anAlienKilled = false;
+			while (!mSmallAlienList->empty())
+			{
+				size_t prevSize = mSmallAlienList->size();
+				Alien* anAlien = mSmallAlienList->back();
+				anAlien->Remove(true);
+				if (mSmallAlienList->size() == prevSize)
+					mSmallAlienList->pop_back();
+				anAlienKilled = true;
+			}
+			while (!mAlienList->empty())
+			{
+				size_t prevSize = mAlienList->size();
+				Alien* anAlien = mAlienList->back();
+				anAlien->Remove(true);
+				if (mAlienList->size() == prevSize)
+					mAlienList->pop_back();
+				anAlienKilled = true;
+			}
+			while (!mBilaterusList->empty())
+			{
+				size_t prevSize = mBilaterusList->size();
+				Bilaterus* aBil = mBilaterusList->back();
+				aBil->Remove(true);
+				if (mBilaterusList->size() == prevSize)
+					mBilaterusList->pop_back();
+				anAlienKilled = true;
+			}
+			while (!mMissleList1->empty())
+			{
+				size_t prevSize = mMissleList1->size();
+				Missle* aMissle = mMissleList1->back();
+				aMissle->Remove();
+				if (mMissleList1->size() == prevSize)
+					mMissleList1->pop_back();
+			}
+
+			if (mAlienTimer <= 275)
+			{
+				mAlienTimer = 3000;
+				if (mMessageWidget != NULL)
+					mMessageWidget->mMessageTimer = 0;
+				m0x2c4 = 0;
+			}
+
+			Unk12();
+			if (anAlienKilled)
+				PlaySample(SOUND_EXPLODE_ID, 3, 1.0);
+			return;
+		}
 	}
-
-	if (theKey == KEYCODE_F8) 
-	{
-		// immediately trigger alien attack
-		if (mAlienExpect == ALIEN_NONE && mApp != NULL && mApp->mAPController != NULL)
-			mApp->mAPController->SetAlienExpect(this);
-		mAlienTimer = 290;
-	}
-
-	if (theKey == KEYCODE_F7)
-	{
-		// kill present aliens
-		bool anAlienKilled = false;
-		while (!mSmallAlienList->empty())
-		{
-			size_t prevSize = mSmallAlienList->size();
-			Alien* anAlien = mSmallAlienList->back();
-			anAlien->Remove(true);
-			if (mSmallAlienList->size() == prevSize)
-				mSmallAlienList->pop_back();
-			anAlienKilled = true;
-		}
-		while (!mAlienList->empty())
-		{
-			size_t prevSize = mAlienList->size();
-			Alien* anAlien = mAlienList->back();
-			anAlien->Remove(true);
-			if (mAlienList->size() == prevSize)
-				mAlienList->pop_back();
-			anAlienKilled = true;
-		}
-		while (!mBilaterusList->empty())
-		{
-			size_t prevSize = mBilaterusList->size();
-			Bilaterus* aBil = mBilaterusList->back();
-			aBil->Remove(true);
-			if (mBilaterusList->size() == prevSize)
-				mBilaterusList->pop_back();
-			anAlienKilled = true;
-		}
-		while (!mMissleList1->empty())
-		{
-			size_t prevSize = mMissleList1->size();
-			Missle* aMissle = mMissleList1->back();
-			aMissle->Remove();
-			if (mMissleList1->size() == prevSize)
-				mMissleList1->pop_back();
-		}
-
-		if (mAlienTimer <= 275)
-		{
-			mAlienTimer = 3000;
-			if (mMessageWidget != NULL)
-				mMessageWidget->mMessageTimer = 0;
-			m0x2c4 = 0;
-		}
-
-		Unk12();
-		if (anAlienKilled)
-			PlaySample(SOUND_EXPLODE_ID, 3, 1.0);
-		return;
-	}
-
 	if (!mApp->mDebugKeysEnabled)
 		for (int i = 0; i < (sizeof(mCheatCodes) / 4); i++)
 			if (mCheatCodes[i]->CheckCodeActivated(theKey))

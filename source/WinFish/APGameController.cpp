@@ -538,13 +538,13 @@ void APGameController::SetAlienExpect(Board* theBoard)
 template<typename Func>
 static void ForEachFishList(Board* theBoard, Func&& func)
 {
-	func(theBoard->mFishList);
-	func(theBoard->mBreederList);
-	func(theBoard->mOscarList);
-	func(theBoard->mPentaList);
 	func(theBoard->mUltraList);
-	func(theBoard->mGrubberList);
+	func(theBoard->mOscarList);
+	func(theBoard->mBreederList);
 	func(theBoard->mGekkoList);
+	func(theBoard->mPentaList);
+	func(theBoard->mGrubberList);
+	func(theBoard->mFishList);
 }
 
 void APGameController::UpdateBoard(Board* theBoard)
@@ -629,24 +629,28 @@ void APGameController::UpdateBoard(Board* theBoard)
 				});
 				mSuppressDeathLink = false;
 			}
+			break;
 		case APItem::TRAP_KILL_ONE:
 			if (theBoard->HasAnyFish())
 			{
 				mSuppressDeathLink = true;
-				ForEachFishList(theBoard, [](auto* aList)
+				bool aKilledAny = false;
+				ForEachFishList(theBoard, [&aKilledAny](auto* aList)
 				{
-					if (aList != NULL)
+					if (!aKilledAny && aList != NULL && !aList->empty())
 					{
 						auto aCopy = *aList;
 						// pick a random element in the list
 						int aRandom = rand() % aCopy.size();
 						if (aCopy[aRandom] != NULL) {
 							aCopy[aRandom]->Die(true);
+							aKilledAny = true;
 						}
 					}
 				});
 				mSuppressDeathLink = false;
 			}
+			break;
 		}
 	}
 
