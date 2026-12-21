@@ -51,7 +51,8 @@ namespace Sexy
 		WALTER = 224LL, // Walter the Penguin
 		TRAP_ALIEN_ATTACK = 301LL, // Alien Attack Trap
 		TRAP_FAMINE = 302LL, // Famine Trap
-		TRAP_DEATH = 303LL // Death link punishment
+		TRAP_DEATH = 303LL, // Death link punishment to kill all fish
+		TRAP_KILL_ONE = 304LL, // Death link punishment to kill one fish 
 	};
 
 	// Archipelago Locations

@@ -2405,10 +2405,14 @@ void Sexy::Board::StartGame()
 		else if(mTank == 5)
 		{
 			mAlienTimer = 300;
-			for (int i = PET_STINKY; i < PET_GASH; i++)
-				SpawnPet(i, -1, -1, false, false);
-
-			SpawnPet(PET_GASH, -1, -1, false, false);
+			if (aCurProf != NULL)
+			{
+				for (int i = PET_STINKY; i <= PET_GASH; i++)
+				{
+					if (aCurProf->IsPetUnlocked(i))
+						SpawnPet(i, -1, -1, false, false);
+				}
+			}
 		}
 		else
 		{
@@ -5548,7 +5552,8 @@ void Sexy::Board::SpawnAlien(int theType, int theX, int theY, bool unk)
 		mCyraxPtr = anAlien;
 		mWidgetManager->AddWidget(anAlien);
 		MakeShadowForGameObject(anAlien);
-		m0x3e4 = 10;
+		int aWeaponLevel = (mApp->mCurrentProfile != nullptr ? mApp->mCurrentProfile->mAPWeaponLevel : 0) + 4;
+		m0x3e4 = (aWeaponLevel > 12) ? 12 : aWeaponLevel;
 	}
 	else
 	{

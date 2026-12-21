@@ -57,6 +57,7 @@ Sexy::SlotData::SlotData() :
 	mUpgradeAvailability(0),
 	mStartingMoneyBonus(0),
 	mStartPetSlots(0),
+	mPetSlotItems(3),
 	mDeathLink(false),
 	mDeathLinkAmnesty(0),
 	mDeathLinkEffect(0),
@@ -73,6 +74,7 @@ Sexy::SlotData::SlotData(const std::string& theJsonOrPath) :
 	mUpgradeAvailability(0),
 	mStartingMoneyBonus(0),
 	mStartPetSlots(0),
+	mPetSlotItems(3),
 	mDeathLink(false),
 	mDeathLinkAmnesty(0),
 	mDeathLinkEffect(0),
@@ -86,6 +88,18 @@ Sexy::SlotData::SlotData(const std::string& theJsonOrPath) :
 		else
 			LoadFromFile(theJsonOrPath);
 	}
+}
+
+static int ParseIntOrStrField(const nlohmann::json& aJson, const std::string& theField, int theDefaultValue = -1)
+{
+	if (aJson.contains(theField))
+	{
+		if (aJson[theField].is_number())
+			return aJson[theField].get<int>();
+		else if (aJson[theField].is_string())
+			return atoi(aJson[theField].get<std::string>().c_str());
+	}
+	return theDefaultValue;
 }
 
 bool Sexy::SlotData::LoadFromFile(const std::string& theFilePath)
@@ -156,21 +170,8 @@ bool Sexy::SlotData::ParseJson(const std::string& theJsonStr)
 		}
 
 		// Starting Pet Slots (default 0)
-		mStartPetSlots = 0;
-		if (aJson.contains("start_pet_slots"))
-		{
-			if (aJson["start_pet_slots"].is_number())
-				mStartPetSlots = aJson["start_pet_slots"].get<int>();
-			else if (aJson["start_pet_slots"].is_string())
-				mStartPetSlots = atoi(aJson["start_pet_slots"].get<std::string>().c_str());
-		}
-		else if (aJson.contains("starting_pet_slots"))
-		{
-			if (aJson["starting_pet_slots"].is_number())
-				mStartPetSlots = aJson["starting_pet_slots"].get<int>();
-			else if (aJson["starting_pet_slots"].is_string())
-				mStartPetSlots = atoi(aJson["starting_pet_slots"].get<std::string>().c_str());
-		}
+		mStartPetSlots = ParseIntOrStrField(aJson, "starting_pet_slots", 0);
+		mPetSlotItems = ParseIntOrStrField(aJson, "pet_slot_items", 3);
 
 		// Death Link
 		mDeathLink = false;
@@ -188,24 +189,10 @@ bool Sexy::SlotData::ParseJson(const std::string& theJsonStr)
 		}
 
 		// Death Link Amnesty
-		mDeathLinkAmnesty = 0;
-		if (aJson.contains("death_link_amnesty"))
-		{
-			if (aJson["death_link_amnesty"].is_number())
-				mDeathLinkAmnesty = aJson["death_link_amnesty"].get<int>();
-			else if (aJson["death_link_amnesty"].is_string())
-				mDeathLinkAmnesty = atoi(aJson["death_link_amnesty"].get<std::string>().c_str());
-		}
+		mDeathLinkAmnesty = ParseIntOrStrField(aJson, "death_link_amnesty", 0);
 
-		// Death Link Effect (0 = Instant Kill, 1 = Random Trap)
-		mDeathLinkEffect = DEATH_LINK_EFFECT_INSTANT_KILL;
-		if (aJson.contains("death_link_effect"))
-		{
-			if (aJson["death_link_effect"].is_number())
-				mDeathLinkEffect = aJson["death_link_effect"].get<int>();
-			else if (aJson["death_link_effect"].is_string())
-				mDeathLinkEffect = atoi(aJson["death_link_effect"].get<std::string>().c_str());
-		}
+		// Death Link Effect
+		mDeathLinkEffect = ParseIntOrStrField(aJson, "death_link_effect", DEATH_LINK_EFFECT_INSTANT_KILL);
 
 		// Alien Randomized
 		mAlienRandomized = false;

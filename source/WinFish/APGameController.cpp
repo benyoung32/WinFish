@@ -368,8 +368,10 @@ void APGameController::ApplyUpgradeAvailabilities(Board* theBoard)
 
 	if (aUpgradeAvailability == UPGRADE_AVAILABILITY_INSTANT)
 	{
-		// Apply weapon upgrade level (base is 2, laser level = 2 + aWeaponLevel, max 12)
-		if (aWeaponLevel > 0)
+		// Apply weapon upgrade level (base is 2, laser level = 2 + aWeaponLevel, max 12; Tank 5 uses aWeaponLevel + 4)
+		if (theBoard->mTank == 5)
+			theBoard->m0x3e4 = (std::min)(12, aWeaponLevel + 4);
+		else if (aWeaponLevel > 0)
 			theBoard->m0x3e4 = theBoard->mMaxWeaponUpgrade;
 
 		// Apply food quality & quantity upgrades if received
@@ -390,9 +392,9 @@ void APGameController::ApplyUpgradeAvailabilities(Board* theBoard)
 	}
 	else
 	{
-		// Boss tank (Tank 5) has no shop, grant weapon directly
-		if (theBoard->mTank == 5 && aWeaponLevel > 0)
-			theBoard->m0x3e4 = theBoard->mMaxWeaponUpgrade;
+		// Boss tank (Tank 5) has no shop, grant weapon directly (aWeaponLevel + 4, capped at 12)
+		if (theBoard->mTank == 5)
+			theBoard->m0x3e4 = (std::min)(12, aWeaponLevel + 4);
 
 		for (int aSlot : kUpgradeSlots)
 		{
@@ -496,9 +498,8 @@ void APGameController::SetAlienExpect(Board* theBoard)
 	int anAlien1 = aChoice;
 
 	// Calculate chance for double spawn increasing with level in each tank
-	// Level 1: 0%, Level 2: 20%, Level 3: 40%, Level 4: 60%, Level 5: 80%
-	int aDoubleChance = (theBoard->mLevel - 1) * 20;
-	aDoubleChance = (std::min)(aDoubleChance, 80);
+	const int aDoubleChances[] = { 0, 20, 30, 40, 60 };
+	int aDoubleChance = aDoubleChances[theBoard->mLevel - 1];
 
 	// Never roll for a second alien if Gus is the first alien
 	bool aIsDoubleSpawn = (anAlien1 != ALIEN_GUS) && (aDoubleChance > 0) && ((rand() % 100) < aDoubleChance);
@@ -569,7 +570,8 @@ void APGameController::UpdateBoard(Board* theBoard)
 		aProf->mAPQueuedTraps.pop_front();
 		mApp->SaveCurrentUserData();
 
-		switch(trap){
+		switch(trap)
+		{
 		case APItem::TRAP_ALIEN_ATTACK:
 			SetAlienExpect(theBoard);
 			if (theBoard->mAlienExpect == ALIEN_NONE)
@@ -619,6 +621,24 @@ void APGameController::UpdateBoard(Board* theBoard)
 				});
 				mSuppressDeathLink = false;
 			}
+		case APItem::TRAP_KILL_ONE:
+			if (theBoard->HasAnyFish())
+			{
+				mSuppressDeathLink = true;
+				ForEachFishList(theBoard, [](auto* aList)
+				{
+					if (aList != NULL)
+					{
+						auto aCopy = *aList;
+						// pick a random element in the list
+						int aRandom = rand() % aCopy.size();
+						if (aCopy[aRandom] != NULL) {
+							aCopy[aRandom]->Die(true);
+						}
+					}
+				});
+				mSuppressDeathLink = false;
+			}
 		}
 	}
 
@@ -629,10 +649,18 @@ void APGameController::UpdateBoard(Board* theBoard)
 
 		UserProfile* aProf = GetProfile();
 		APItem aTrap;
-		if (mBridge->GetSlotData().mDeathLinkEffect == DEATH_LINK_EFFECT_RANDOM_TRAP)
+		switch (mBridge->GetSlotData().mDeathLinkEffect) 
+		{
+		case (DEATH_LINK_EFFECT_RANDOM_TRAP):
 			aTrap = (rand() % 2 == 0) ? APItem::TRAP_ALIEN_ATTACK : APItem::TRAP_FAMINE;
-		else
+			break;
+		case (DEATH_LINK_EFFECT_INSTANT_KILL):
 			aTrap = APItem::TRAP_DEATH;
+			break;
+		case (DEATH_LINK_EFFECT_KILL_ONE_FISH):
+			aTrap = APItem::TRAP_KILL_ONE;
+			break;
+		}
 		
 		mPendingDeathLinks.pop_front();
 		aProf->mAPQueuedTraps.push_front(aTrap);

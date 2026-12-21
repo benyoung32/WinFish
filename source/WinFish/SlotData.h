@@ -18,16 +18,15 @@ namespace Sexy
 		int				mUpgradeAvailability;      // 0 = instant, 1 = free in shop, 2 = shop buy
 		int				mStartingMoneyBonus;       // starting bonus money if set in slot_data
 		int				mStartPetSlots;            // starting pet slots from slot_data (default 0)
+		int 			mPetSlotItems;			   // pet slots available as items (default 3)
 		bool			mDeathLink;                // Archipelago Death Link enabled
 		int				mDeathLinkAmnesty;         // Number of fish that can die before sending Death Link
 		int				mDeathLinkEffect;          // Punishment effect when Death Link is received (0=kill fish, 1=random trap)
 		bool			mAlienRandomized;          // Whether alien encounters are randomized per tank
 		std::map<int, std::vector<int>> mAlienRandomization; // Mapping from tank (1-4) to list of aliens
 		std::string		mRawJson;                  // raw JSON content from slot_data.json
-
 		SlotData();
 		explicit SlotData(const std::string& theJsonOrPath);
-
 		bool			LoadFromFile(const std::string& theFilePath);
 		bool			ParseJson(const std::string& theJsonStr);
 		int				GetStartingTank() const { return mStartingTank; }
@@ -45,7 +44,8 @@ namespace Sexy
 	enum DeathLinkEffect
 	{
 		DEATH_LINK_EFFECT_INSTANT_KILL = 0,
-		DEATH_LINK_EFFECT_RANDOM_TRAP = 1
+		DEATH_LINK_EFFECT_RANDOM_TRAP = 1,
+		DEATH_LINK_EFFECT_KILL_ONE_FISH = 2
 	};
 }
 

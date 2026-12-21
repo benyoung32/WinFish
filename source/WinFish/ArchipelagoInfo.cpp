@@ -4,6 +4,7 @@
 #include <SexyAppFramework/KeyCodes.h>
 
 #include "ArchipelagoInfo.h"
+#include "SlotData.h"
 #include "WinFishCommon.h"
 #include "WinFishApp.h"
 #include "BubbleMgr.h"
@@ -267,12 +268,9 @@ void Sexy::ArchipelagoInfo::DrawReceivedItemsPage(Graphics* g)
 	}
 	int aTotalPets = 24;
 	SexyString aPetsStr = StrFormat("%d / %d", aPetsUnlocked, aTotalPets);
-
+	SlotData aSlotData = mApp->mAPBridge->GetSlotData();
 	// Pet slots (received/total)
-	int aStartPetSlots = (mApp->mAPBridge != NULL) ? mApp->mAPBridge->GetSlotData().mStartPetSlots : 0;
-	int aTotalPetSlotUpgrades = 3 - aStartPetSlots;
-	if (aTotalPetSlotUpgrades <= 0)
-		aTotalPetSlotUpgrades = 3;
+	int aTotalPetSlotUpgrades = aSlotData.mStartPetSlots + aSlotData.mPetSlotItems;
 	int aPetSlotsReceived = aProf ? aProf->mAPPetSlots : 0;
 	SexyString aPetSlotsStr = StrFormat("%d / %d", aPetSlotsReceived, aTotalPetSlotUpgrades);
 
