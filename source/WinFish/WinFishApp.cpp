@@ -2008,8 +2008,11 @@ void Sexy::WinFishApp::RestartLevel()
 		}
 	}
 	RemoveBoard();
-	SexyString aSavePath = mCurrentProfile->GetSaveGameFilePath(mGameMode, mCurrentProfile->mId);
-	EraseFile(aSavePath);
+	if (mGameMode != GAMEMODE_ADVENTURE || mCurrentProfile->mTank != 5)
+	{
+		SexyString aSavePath = mCurrentProfile->GetSaveGameFilePath(mGameMode, mCurrentProfile->mId, mCurrentProfile->mTank);
+		EraseFile(aSavePath);
+	}
 	StopMusic();
 	SwitchToBoard(false, true);
 }
@@ -2097,8 +2100,11 @@ void Sexy::WinFishApp::StartGame()
 
 bool Sexy::WinFishApp::LoadBoardGame()
 {
+	if (mGameMode == GAMEMODE_ADVENTURE && (mCurrentProfile->mTank == 5 || IsBonusLevel()))
+		return false;
+
 	CreateBoard();
-	bool aSuccess = mBoard->LoadGame(mCurrentProfile->GetSaveGameFilePath(mGameMode, mCurrentProfile->mId));
+	bool aSuccess = mBoard->LoadGame(mCurrentProfile->GetSaveGameFilePath(mGameMode, mCurrentProfile->mId, mCurrentProfile->mTank));
 	if (!aSuccess)
 		RemoveBoard();
 	else

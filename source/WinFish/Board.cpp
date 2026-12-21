@@ -2502,7 +2502,10 @@ void Sexy::Board::StartGame()
 
 void Sexy::Board::SaveCurrentGame()
 {
-	SexyString aFileStr = mApp->mCurrentProfile->GetSaveGameFilePath(mApp->mGameMode, mApp->mCurrentProfile->mId);
+	if (mApp->mGameMode == GAMEMODE_ADVENTURE && (mTank == 5 || mIsBonusRound || mApp->mIsTicketBonusRound))
+		return;
+
+	SexyString aFileStr = mApp->mCurrentProfile->GetSaveGameFilePath(mApp->mGameMode, mApp->mCurrentProfile->mId, mTank);
 
 	if (!(mApp->mBoard->mShouldSave && mApp->mGameMode != GAMEMODE_SANDBOX))
 		mApp->EraseFile(aFileStr);

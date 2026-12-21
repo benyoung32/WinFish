@@ -261,6 +261,11 @@ void Sexy::UserProfile::DeleteUserAppData()
         aSaveGamePath = GetSaveGameFilePath(i, mId);
         gSexyAppBase->EraseFile(aSaveGamePath);
     }
+
+    for (int aTank = 1; aTank <= 4; ++aTank)
+    {
+        gSexyAppBase->EraseFile(GetSaveGameFilePath(GAMEMODE_ADVENTURE, mId, aTank));
+    }
 }
 
 void Sexy::UserProfile::SaveScreenSaver(int unk)
@@ -749,7 +754,7 @@ void Sexy::UserProfile::NextLevel()
 
 
 
-SexyString Sexy::UserProfile::GetSaveGameFilePath(int theGameMode, int theUserId)
+SexyString Sexy::UserProfile::GetSaveGameFilePath(int theGameMode, int theUserId, int theTank)
 {
     const char* aGameModeString;
     switch (theGameMode)
@@ -764,7 +769,10 @@ SexyString Sexy::UserProfile::GetSaveGameFilePath(int theGameMode, int theUserId
 
     char aPathBuffer[256];
 
-    sprintf(aPathBuffer, "userdata\\%s%d.dat", aGameModeString, theUserId);
+    if (theGameMode == GAMEMODE_ADVENTURE && theTank >= 1 && theTank <= 4)
+        sprintf(aPathBuffer, "userdata\\%s%d_tank%d.dat", aGameModeString, theUserId, theTank);
+    else
+        sprintf(aPathBuffer, "userdata\\%s%d.dat", aGameModeString, theUserId);
 
     return SexyString(GetAppDataFolder() + aPathBuffer);
 }

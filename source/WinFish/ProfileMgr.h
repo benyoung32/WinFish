@@ -86,7 +86,7 @@ namespace Sexy
 		void						AddShells(int theValue);
 		bool						IsPetUnlocked(int idx);
 		void						NextLevel();
-		SexyString					GetSaveGameFilePath(int theGameMode, int theUserId);
+		SexyString					GetSaveGameFilePath(int theGameMode, int theUserId, int theTank = 0);
 		void						DeleteUserAppData();
 		void						SaveScreenSaver(int unk);
 		void						Unk01();

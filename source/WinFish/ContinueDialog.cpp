@@ -80,7 +80,7 @@ void Sexy::ContinueDialog::ButtonDepress(int theId)
 {
 	if (theId == 0)
 	{
-		mApp->EraseFile(mApp->mCurrentProfile->GetSaveGameFilePath(mApp->mGameMode, mApp->mCurrentProfile->mId));
+		mApp->EraseFile(mApp->mCurrentProfile->GetSaveGameFilePath(mApp->mGameMode, mApp->mCurrentProfile->mId, mApp->mCurrentProfile->mTank));
 		mApp->KillDialog(mId);
 	}
 	else if (theId == 1)
@@ -99,6 +99,14 @@ void Sexy::ContinueDialog::ButtonDepress(int theId)
 	else
 	{
 		mApp->KillDialog(mId);
-		mApp->SwitchToGameSelector();
+		if (mApp->mGameMode == GAMEMODE_ADVENTURE)
+		{
+			mApp->RemoveBoard();
+			mApp->SwitchToTankScreen();
+		}
+		else
+		{
+			mApp->SwitchToGameSelector();
+		}
 	}
 }

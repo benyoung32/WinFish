@@ -268,8 +268,7 @@ void Sexy::TankScreen::ButtonDepress(int theId)
 			mApp->SaveCurrentUserData();
 		}
 
-		bool aLoadBoard = (mApp->mGameMode != GAMEMODE_ADVENTURE);
-		mApp->SwitchToBoard(aLoadBoard, true);
+		mApp->SwitchToBoard(true, true);
 	}
 	else if (theId == 4)
 	{

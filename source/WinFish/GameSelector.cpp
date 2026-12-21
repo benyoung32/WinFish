@@ -398,8 +398,6 @@ void Sexy::GameSelector::ButtonDepress(int theId)
 	{
 		mApp->mGameMode = GAMEMODE_ADVENTURE;
 		mApp->RemoveGameSelector();
-		if (mApp->LoadBoardGame())
-			return;
 		mApp->SwitchToTankScreen();
 	}
 	else if (theId == 2)
